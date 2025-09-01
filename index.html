@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen Intermedio: Conceptos Fundamentales de IA</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #388E3C;
+            --background-color: #f0f2f5;
+            --card-background: #ffffff;
+            --text-color: #333;
+            --correct-color: #4CAF50;
+            --incorrect-color: #F44336;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background-color: var(--card-background);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        .question-container {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background-color: #e9e9e9;
+        }
+
+        .option.selected {
+            border-color: var(--primary-color);
+            background-color: #e8f5e9;
+        }
+
+        .option-marker {
+            font-weight: bold;
+            margin-right: 15px;
+            color: var(--primary-color);
+            font-size: 1.1em;
+        }
+
+        .feedback-container {
+            text-align: left;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback-container.correct {
+            background-color: #e8f5e9;
+            border: 2px solid var(--correct-color);
+            color: var(--correct-color);
+        }
+
+        .feedback-container.incorrect {
+            background-color: #ffebee;
+            border: 2px solid var(--incorrect-color);
+            color: var(--incorrect-color);
+        }
+
+        .rationale {
+            margin-top: 10px;
+            font-style: italic;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .btn-container {
+            margin-top: 20px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        #results-container {
+            display: none;
+            text-align: center;
+        }
+
+        #score-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        #summary-list {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .summary-item {
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .summary-item .question-text {
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+
+        .summary-item .your-answer, .summary-item .correct-answer {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .summary-item .your-answer.correct {
+            color: var(--correct-color);
+        }
+        
+        .summary-item .your-answer.incorrect {
+            color: var(--incorrect-color);
+        }
+        .summary-item .correct-answer {
+            color: var(--correct-color);
+            font-weight: bold;
+        }
+
+        .summary-item .rationale {
+            color: #555;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-container">
+        <h1>Examen Intermedio: Conceptos Fundamentales de IA</h1>
+        <div id="question-area" class="question-container">
+            <div class="question-text" id="question-number"></div>
+            <div class="question-text" id="question-text"></div>
+            <ul class="options-list" id="options-list"></ul>
+        </div>
+        <div id="feedback-area" class="feedback-container">
+            <span id="feedback-message"></span>
+            <div class="rationale" id="rationale-text"></div>
+        </div>
+        <div class="btn-container">
+            <button class="btn" id="next-btn" disabled>Siguiente</button>
+        </div>
+    </div>
+
+    <div id="results-container">
+        <h1>Resultados del Examen</h1>
+        <h2>Tu puntaje:</h2>
+        <div id="score-display"></div>
+        <p>Revisa tus respuestas a continuación:</p>
+        <ul id="summary-list"></ul>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            "questionNumber": 1,
+            "question": "¿Cuál es la característica fundamental que, según la presentación, diferencia a la inteligencia artificial (IA) de un software tradicional como una calculadora?",
+            "answerOptions": [
+                {"text": "La capacidad de realizar cálculos matemáticos complejos.", "isCorrect": false},
+                {"text": "La capacidad de aprender nuevas habilidades por sí misma.", "isCorrect": true},
+                {"text": "La capacidad de procesar grandes volúmenes de datos.", "isCorrect": false},
+                {"text": "La capacidad de comunicarse en lenguaje humano.", "isCorrect": false}
+            ],
+            "rationale": "La presentación establece que la capacidad de 'aprender nuevas habilidades' es lo que distingue a una verdadera IA de una herramienta que simplemente realiza tareas programadas."
+        },
+        {
+            "questionNumber": 2,
+            "question": "Según la presentación, ¿qué evento marcó el inicio de una 'carrera sin cuartel' por la IA debido a su adopción masiva en poco tiempo?",
+            "answerOptions": [
+                {"text": "La publicación de 'Attention Is All You Need' por investigadores de Google.", "isCorrect": false},
+                {"text": "La creación del Test de Turing en 1950.", "isCorrect": false},
+                {"text": "El lanzamiento de ChatGPT por OpenAI en 2022.", "isCorrect": true},
+                {"text": "La acuñación del término 'Inteligencia Artificial' por John McCarthy.", "isCorrect": false}
+            ],
+            "rationale": "La presentación especifica que la adopción masiva de ChatGPT forzó a otras empresas a acelerar sus lanzamientos, iniciando así una 'carrera sin cuartel' por la IA."
+        },
+        {
+            "questionNumber": 3,
+            "question": "Si tuvieras que usar un modelo de IA para crear un nuevo diseño de logotipo desde cero, ¿qué tipo de inteligencia artificial estarías utilizando?",
+            "answerOptions": [
+                {"text": "Inteligencia Artificial Tradicional.", "isCorrect": false},
+                {"text": "Inteligencia Artificial Generativa (GenAI).", "isCorrect": true},
+                {"text": "Machine Learning.", "isCorrect": false},
+                {"text": "Deep Learning.", "isCorrect": false}
+            ],
+            "rationale": "La presentación define a la IA Generativa (GenAI) como aquella con la capacidad de 'generar información' desde cero, lo que incluye texto, código, imágenes, etc."
+        },
+        {
+            "questionNumber": 4,
+            "question": "En el contexto del 'Deep Learning', ¿a qué se asemeja el modelo computacional conocido como 'Redes Neuronales'?",
+            "answerOptions": [
+                {"text": "A la forma en que una calculadora resuelve una ecuación.", "isCorrect": false},
+                {"text": "Al proceso de un motor de búsqueda web.", "isCorrect": false},
+                {"text": "A un sistema de clasificación de archivos.", "isCorrect": false},
+                {"text": "A la manera en que el cerebro humano procesa la información a través de neuronas.", "isCorrect": true}
+            ],
+            "rationale": "La presentación explica que las redes neuronales son un modelo computacional que asemeja la forma en que las neuronas humanas procesan información para producir una salida a partir de varias entradas."
+        },
+        {
+            "questionNumber": 5,
+            "question": "Si una empresa entrena un modelo de lenguaje con un conjunto masivo de datos de texto y luego este modelo desarrolla la capacidad de traducir entre idiomas sin haber sido programado explícitamente para esa tarea, ¿cómo se le conoce a esta habilidad según la presentación?",
+            "answerOptions": [
+                {"text": "Habilidad programada.", "isCorrect": false},
+                {"text": "Capacidad de auto-supervisión.", "isCorrect": false},
+                {"text": "Habilidad emergente.", "isCorrect": true},
+                {"text": "Funcionalidad de base.", "isCorrect": false}
+            ],
+            "rationale": "La presentación usa el término 'habilidades emergentes' para referirse a la capacidad de los LLM de realizar una amplia gama de tareas complejas (como la traducción) sin haber sido explícitamente programados para ellas."
+        },
+        {
+            "questionNumber": 6,
+            "question": "En el acrónimo GPT, ¿a qué se refiere la letra 'P' según la información de la presentación?",
+            "answerOptions": [
+                {"text": "Previsión (Prediction).", "isCorrect": false},
+                {"text": "Paralelo (Parallel).", "isCorrect": false},
+                {"text": "Pre-entrenado (Pre-trained).", "isCorrect": true},
+                {"text": "Potenciado (Powered).", "isCorrect": false}
+            ],
+            "rationale": "La presentación afirma que la 'P' en GPT significa 'Pre-entrenado', una técnica que resolvió el problema del 'desvanecimiento de gradiente' y permitió el escalado de los modelos."
+        },
+        {
+            "questionNumber": 7,
+            "question": "Según la presentación, ¿cuál es el propósito de la 'Ingeniería de Prompts'?",
+            "answerOptions": [
+                {"text": "Diseñar el hardware de los modelos de IA.", "isCorrect": false},
+                {"text": "Programar explícitamente cada tarea que el modelo debe realizar.", "isCorrect": false},
+                {"text": "Optimizar las instrucciones para obtener resultados específicos y de alta calidad.", "isCorrect": true},
+                {"text": "Crear nuevos modelos de lenguaje desde cero.", "isCorrect": false}
+            ],
+            "rationale": "La presentación define la 'Ingeniería de Prompts' como la disciplina de 'creación y optimización de prompts o instrucciones para obtener resultados específicos y de alta calidad'."
+        },
+        {
+            "questionNumber": 8,
+            "question": "Considerando los 'Principios del Prompt Perfecto' mencionados, ¿cuál de los siguientes elementos es el más importante para personalizar la respuesta del modelo?",
+            "answerOptions": [
+                {"text": "Formato.", "isCorrect": false},
+                {"text": "Ejemplo.", "isCorrect": false},
+                {"text": "Contexto.", "isCorrect": true},
+                {"text": "Tono.", "isCorrect": false}
+            ],
+            "rationale": "Según la presentación, el 'Contexto' es el elemento clave para 'personalizar tus respuestas' a través de un prompt."
+        },
+        {
+            "questionNumber": 9,
+            "question": "En la presentación, se menciona que el 'desvanecimiento de gradiente' fue un problema técnico en las redes neuronales que se resolvió en 2006. ¿Qué técnica fue clave para resolver este problema, permitiendo el desarrollo de modelos más grandes?",
+            "answerOptions": [
+                {"text": "La arquitectura del 'Transformer'.", "isCorrect": false},
+                {"text": "El mecanismo de 'atención'.", "isCorrect": false},
+                {"text": "El 'pre-entrenamiento'.", "isCorrect": true},
+                {"text": "La capacidad de procesar texto y código.", "isCorrect": false}
+            ],
+            "rationale": "La presentación afirma que el problema del 'desvanecimiento de gradiente' se resolvió con la 'técnica de pre-entrenamiento', lo que explica la 'P' en GPT."
+        },
+        {
+            "questionNumber": 10,
+            "question": "Un **LLM** se define como un modelo de **IA** masivamente pre-entrenado. Si un **LLM** tiene la capacidad de realizar tareas como resumen o clasificación de texto, ¿qué tipo de habilidad describe la presentación que el modelo ha adquirido?",
+            "answerOptions": [
+                {"text": "Habilidades programadas.", "isCorrect": false},
+                {"text": "Habilidades pre-entrenadas.", "isCorrect": false},
+                {"text": "Habilidades computacionales.", "isCorrect": false},
+                {"text": "Habilidades emergentes.", "isCorrect": true}
+            ],
+            "rationale": "La presentación establece que los LLM desarrollan 'habilidades emergentes' para realizar tareas complejas como traducción, resumen y clasificación sin haber sido explícitamente programados para ellas."
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+    const resultsContainer = document.getElementById('results-container');
+    const questionText = document.getElementById('question-text');
+    const questionNumberEl = document.getElementById('question-number');
+    const optionsList = document.getElementById('options-list');
+    const feedbackArea = document.getElementById('feedback-area');
+    const feedbackMessage = document.getElementById('feedback-message');
+    const rationaleText = document.getElementById('rationale-text');
+    const nextBtn = document.getElementById('next-btn');
+    const scoreDisplay = document.getElementById('score-display');
+    const summaryList = document.getElementById('summary-list');
+    
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let userAnswers = [];
+
+    function loadQuestion() {
+        const currentQuestion = quizData[currentQuestionIndex];
+        questionNumberEl.textContent = `Pregunta ${currentQuestion.questionNumber}:`;
+        questionText.textContent = currentQuestion.question;
+        optionsList.innerHTML = '';
+        feedbackArea.style.display = 'none';
+        nextBtn.disabled = true;
+
+        currentQuestion.answerOptions.forEach((option, index) => {
+            const li = document.createElement('li');
+            li.className = 'option';
+            li.innerHTML = `<span class="option-marker">${String.fromCharCode(65 + index)}.</span> ${option.text}`;
+            li.addEventListener('click', () => selectOption(option, li));
+            optionsList.appendChild(li);
+        });
+    }
+
+    function selectOption(selectedOption, selectedElement) {
+        const allOptions = optionsList.querySelectorAll('.option');
+        allOptions.forEach(option => option.classList.remove('selected'));
+        selectedElement.classList.add('selected');
+
+        nextBtn.disabled = false;
+        
+        feedbackArea.style.display = 'block';
+        feedbackArea.classList.remove('correct', 'incorrect');
+        
+        const isCorrect = selectedOption.isCorrect;
+        
+        if (isCorrect) {
+            score++;
+            feedbackMessage.textContent = '¡Correcto!';
+            feedbackArea.classList.add('correct');
+        } else {
+            feedbackMessage.textContent = 'Incorrecto.';
+            feedbackArea.classList.add('incorrect');
+        }
+        
+        rationaleText.textContent = quizData[currentQuestionIndex].rationale;
+        
+        userAnswers.push({
+            question: quizData[currentQuestionIndex].question,
+            userAnswer: selectedOption.text,
+            isCorrect: isCorrect,
+            rationale: quizData[currentQuestionIndex].rationale,
+            correctAnswer: quizData[currentQuestionIndex].answerOptions.find(opt => opt.isCorrect).text
+        });
+
+        allOptions.forEach(option => option.style.pointerEvents = 'none');
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+    
+    function showResults() {
+        quizContainer.style.display = 'none';
+        resultsContainer.style.display = 'block';
+        
+        scoreDisplay.textContent = `${score} de ${quizData.length}`;
+        
+        userAnswers.forEach(answer => {
+            const li = document.createElement('li');
+            li.className = 'summary-item';
+            
+            const correctnessClass = answer.isCorrect ? 'correct' : 'incorrect';
+            
+            li.innerHTML = `
+                <div class="question-text">${answer.question}</div>
+                <div class="your-answer ${correctnessClass}">Tu respuesta: ${answer.userAnswer}</div>
+                <div class="correct-answer">Respuesta correcta: ${answer.correctAnswer}</div>
+                <div class="rationale">Racionalización: ${answer.rationale}</div>
+            `;
+            summaryList.appendChild(li);
+        });
+    }
+
+    nextBtn.addEventListener('click', nextQuestion);
+    
+    // Initial load
+    loadQuestion();
+
+</script>
+
+</body>
+</html>
